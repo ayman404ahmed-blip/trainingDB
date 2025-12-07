@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Training Records</title>
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css" />
+
+    <style>
+        :root {
+            --bg: #050816;
+            --bg-soft: #0f172a;
+            --card: #020617;
+            --primary: #3b82f6;
+            --primary-soft: rgba(59, 130, 246, 0.12);
+            --primary-dark: #2563eb;
+            --accent: #22c55e;
+            --danger: #ef4444;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-subtle: rgba(148, 163, 184, 0.3);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.8);
+            --transition-fast: 0.18s ease-out;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top left, #1e293b, #020617 55%);
+            color: var(--text-main);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1180px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.98));
+            border-radius: 28px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 24px 24px 26px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.18), transparent 55%),
+                radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.13), transparent 55%);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header h1 span.logo-dot {
+            display: inline-flex;
+            width: 11px;
+            height: 11px;
+            border-radius: 999px;
+            background: radial-gradient(circle, #22c55e, #16a34a);
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            border: 1px solid transparent;
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background var(--transition-fast), transform var(--transition-fast),
+                box-shadow var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+        }
+
+        .btn:hover {
+            background: rgba(15, 23, 42, 1);
+            border-color: rgba(148, 163, 184, 0.7);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.8);
+        }
+
+        .btn-ghost {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-color: rgba(59, 130, 246, 0.8);
+            font-weight: 600;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #f9fafb;
+            border-color: rgba(239, 68, 68, 0.8);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #111827;
+            border-color: rgba(245, 158, 11, 0.8);
+        }
+
+        .btn-small {
+            padding: 4px 9px;
+            font-size: 0.75rem;
+            border-radius: 999px;
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+        }
+
+        .search-section {
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        #searchInput {
+            flex: 1;
+            min-width: 180px;
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(30, 64, 175, 0.7);
+            padding: 8px 10px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+                background var(--transition-fast), transform var(--transition-fast);
+        }
+
+        #searchInput::placeholder {
+            color: rgba(148, 163, 184, 0.85);
+        }
+
+        #searchInput:focus {
+            border-color: rgba(59, 130, 246, 0.9);
+            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.6);
+            transform: translateY(-0.5px);
+            background: rgba(15, 23, 42, 1);
+        }
+
+        /* DataTable styling */
+        table.dataTable {
+            width: 100% !important;
+            border-collapse: collapse;
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        table.dataTable thead {
+            background: rgba(15, 23, 42, 0.98);
+        }
+
+        table.dataTable thead th {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 10px 10px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        table.dataTable tbody td {
+            font-size: 0.86rem;
+            color: var(--text-main);
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+        }
+
+        table.dataTable tbody tr:nth-child(even) {
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        table.dataTable tbody tr:hover {
+            background: rgba(30, 64, 175, 0.35);
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            color: var(--text-main) !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: var(--primary) !important;
+            color: #f9fafb !important;
+            border-radius: 999px;
+            border: none !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: rgba(59, 130, 246, 0.4) !important;
+            color: #f9fafb !important;
+            border-radius: 999px;
+            border: none !important;
+        }
+
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dataTables_length {
+            color: var(--text-muted);
+        }
+
+        .dataTables_wrapper .dataTables_info {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .dataTables_wrapper .dataTables_filter input,
+        .dataTables_wrapper .dataTables_length select {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: 999px;
+            border: 1px solid rgba(30, 64, 175, 0.7);
+            color: var(--text-main);
+            font-size: 0.8rem;
+            padding: 4px 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .certificate-img {
+            max-width: 90px;
+            max-height: 70px;
+            cursor: pointer;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+        }
+
+        .certificate-pdf {
+            color: var(--primary);
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+
+        .certificate-pdf:hover {
+            text-decoration: underline;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.6);
+        }
+
+        .badge-error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.7);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 60;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(15, 23, 42, 0.85);
+        }
+
+        .modal-content {
+            background-color: #020617;
+            margin: 50px auto;
+            padding: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            width: 90%;
+            max-width: 700px;
+            border-radius: 18px;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.95);
+            position: relative;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            border-radius: 12px;
+        }
+
+        .close {
+            color: #9ca3af;
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #f9fafb;
+        }
+
+        .message {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            min-width: 220px;
+            max-width: 320px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            background: rgba(15, 23, 42, 0.98);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            color: var(--text-main);
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+            z-index: 80;
+        }
+
+        .message.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .message.success {
+            border-color: rgba(34, 197, 94, 0.6);
+        }
+
+        .message.error {
+            border-color: rgba(239, 68, 68, 0.7);
+        }
+
+        .message strong {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 18px 14px 22px;
+                border-radius: 20px;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <span class="logo-dot"></span>
+                Training Records
+            </h1>
+            <nav>
+                <a href="index.html" class="btn btn-ghost">🏠 Home</a>
+                <a href="add.html" class="btn btn-ghost">➕ Add New</a>
+                <button id="exportCsv" class="btn btn-ghost">📄 Export CSV</button>
+                <button id="exportPdf" class="btn btn-ghost">📑 Export PDF</button>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </nav>
+        </header>
+
+        <main>
+            <div class="search-section">
+                <input type="text" id="searchInput" placeholder="Search records by name, ID, email, faculty, validity..." />
+                <button id="searchBtn" class="btn btn-primary">Search</button>
+                <button id="clearSearch" class="btn btn-ghost">Clear</button>
+            </div>
+
+            <table id="trainingTable" class="display">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Faculty</th>
+                        <th>Email</th>
+                        <th>Hours</th>
+                        <th>Valid</th>
+                        <th>Certificate</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </main>
+    </div>
+
+    <!-- Certificate Modal -->
+    <div id="certificateModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <img id="modalImage" src="" alt="Certificate" />
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="message" class="message"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script>
+        let table;
+        const messageBox = document.getElementById("message");
+
+        function showMessage(type, title, text) {
+            messageBox.className = `message show ${type}`;
+            messageBox.innerHTML = `<strong>${title}</strong>${text || ""}`;
+            setTimeout(() => {
+                messageBox.classList.remove("show");
+            }, 3500);
+        }
+
+        // Check authentication
+        const token = localStorage.getItem("adminToken");
+        if (!token) {
+            window.location.href = "login.html";
+        }
+
+        // Modal elements
+        const modal = document.getElementById("certificateModal");
+        const modalImg = document.getElementById("modalImage");
+        const spanClose = document.getElementsByClassName("close")[0];
+
+        window.openModal = function (src) {
+            modal.style.display = "block";
+            modalImg.src = src;
+        };
+
+        spanClose.onclick = function () {
+            modal.style.display = "none";
+        };
+
+        window.onclick = function (event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        };
+
+        // Edit and Delete functions
+        window.editRecord = function (id) {
+            window.location.href = `edit.html?id=${id}`;
+        };
+
+        window.deleteRecord = async function (id) {
+            if (!confirm("Are you sure you want to delete this record?")) return;
+
+            try {
+                const response = await fetch(`/api/trainings/${id}`, {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+
+                if (response.ok) {
+                    showMessage("success", "Deleted ✅", "Record deleted successfully.");
+                    table.ajax.reload();
+                } else {
+                    const data = await response.json();
+                    showMessage("error", "Error deleting", data.error || "Error deleting record.");
+                }
+            } catch (error) {
+                showMessage("error", "Network error", "Please try again.");
+            }
+        };
+
+        // Initialize DataTable
+        $(document).ready(function () {
+            table = $("#trainingTable").DataTable({
+                ajax: {
+                    url: "/api/trainings",
+                    dataSrc: "trainings",
+                },
+                columns: [
+                    { data: "studentName" },
+                    { data: "studentId" },
+                    { data: "faculty" },
+                    { data: "email" },
+                    { data: "hours" },
+                    {
+                        data: "isValid",
+                        render: function (data) {
+                            const badgeClass = data === "Valid" ? "badge-success" : "badge-error";
+                            return `<span class="badge ${badgeClass}">${data}</span>`;
+                        },
+                    },
+                    {
+                        data: "certificateUrl",
+                        render: function (data, type, row) {
+                            if (!data) return '<span class="helper-text">No certificate</span>';
+                            if (row.certificateType && row.certificateType.startsWith("image/")) {
+                                return `<img src="${data}" class="certificate-img" onclick="openModal('${data}')" />`;
+                            } else {
+                                return `<a href="${data}" target="_blank" class="certificate-pdf">View PDF</a>`;
+                            }
+                        },
+                    },
+                    {
+                        data: "_id",
+                        render: function (data, type, row) {
+                            return `
+                                <div class="actions">
+                                    <button class="btn-small btn-warning" onclick="editRecord('${data}')">Edit</button>
+                                    <button class="btn-small btn-danger" onclick="deleteRecord('${data}')">Delete</button>
+                                </div>
+                            `;
+                        },
+                    },
+                ],
+            });
+
+            // Search
+            document.getElementById("searchBtn").addEventListener("click", function () {
+                const searchValue = document.getElementById("searchInput").value;
+                table.ajax
+                    .url(`/api/trainings?search=${encodeURIComponent(searchValue)}`)
+                    .load(() => {
+                        showMessage("success", "Search applied", "Records filtered by your query.");
+                    });
+            });
+
+            document.getElementById("clearSearch").addEventListener("click", function () {
+                document.getElementById("searchInput").value = "";
+                table.ajax.url("/api/trainings").load();
+            });
+
+            // Export
+            document.getElementById("exportCsv").addEventListener("click", function () {
+                window.open("/api/trainings/export/csv", "_blank");
+            });
+
+            document.getElementById("exportPdf").addEventListener("click", function () {
+                window.open("/api/trainings/export/pdf", "_blank");
+            });
+
+            // Logout
+            document.getElementById("logoutBtn").addEventListener("click", function () {
+                localStorage.removeItem("adminToken");
+                showMessage("success", "Logged out", "You have been logged out.");
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 600);
+            });
+        });
+    </script>
+</body>
+</html>

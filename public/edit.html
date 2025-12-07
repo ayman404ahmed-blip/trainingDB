@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Training Record</title>
+
+    <!-- نفس ستايل صفحة الـ Add بالظبط -->
+    <style>
+        :root {
+            --bg: #050816;
+            --bg-soft: #0f172a;
+            --card: #020617;
+            --primary: #3b82f6;
+            --primary-soft: rgba(59, 130, 246, 0.12);
+            --primary-dark: #2563eb;
+            --accent: #22c55e;
+            --danger: #ef4444;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-subtle: rgba(148, 163, 184, 0.3);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.8);
+            --transition-fast: 0.18s ease-out;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top left, #1e293b, #020617 55%);
+            color: var(--text-main);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1080px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.98));
+            border-radius: 28px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 24px 24px 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.18), transparent 55%),
+                radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.13), transparent 55%);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        header h1 span.logo-dot {
+            display: inline-flex;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: radial-gradient(circle, #22c55e, #16a34a);
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background var(--transition-fast), transform var(--transition-fast),
+                box-shadow var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+        }
+
+        .btn:hover {
+            background: rgba(15, 23, 42, 1);
+            border-color: rgba(148, 163, 184, 0.7);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.8);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-color: rgba(59, 130, 246, 0.8);
+            font-weight: 600;
+            padding-inline: 22px;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            box-shadow: 0 14px 35px rgba(59, 130, 246, 0.6);
+        }
+
+        .btn-primary.loading {
+            cursor: wait;
+            opacity: 0.85;
+            position: relative;
+            padding-right: 40px;
+        }
+
+        .btn-primary.loading::after {
+            content: "";
+            position: absolute;
+            right: 14px;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            border: 2px solid rgba(248, 250, 252, 0.4);
+            border-top-color: #ffffff;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+        }
+
+        form {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-section {
+            background: radial-gradient(circle at top left, rgba(15, 118, 110, 0.15), transparent 65%),
+                        linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.98));
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            padding: 16px 16px 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(148, 163, 184, 0.12), transparent 60%);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .form-section-header {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .form-section h3 {
+            margin: 0;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+        }
+
+        .section-pill {
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            color: var(--text-muted);
+        }
+
+        .form-row {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 16px;
+            margin-top: 6px;
+        }
+
+        .form-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        label {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        label span.required {
+            color: var(--danger);
+            margin-left: 2px;
+        }
+
+        input,
+        select {
+            background: rgba(15, 23, 42, 0.96);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(30, 64, 175, 0.7);
+            padding: 8px 9px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+                background var(--transition-fast), transform var(--transition-fast);
+        }
+
+        input::placeholder {
+            color: rgba(148, 163, 184, 0.8);
+        }
+
+        input:focus,
+        select:focus {
+            border-color: rgba(59, 130, 246, 0.9);
+            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.6);
+            transform: translateY(-0.5px);
+            background: rgba(15, 23, 42, 1);
+        }
+
+        input.error,
+        select.error {
+            border-color: var(--danger);
+        }
+
+        .helper-text {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            opacity: 0.85;
+        }
+
+        .error-text {
+            font-size: 0.72rem;
+            color: var(--danger);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .hours-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hours-wrapper input[type="range"] {
+            flex: 1;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(31, 41, 55, 0.9);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 999px;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.35);
+        }
+
+        .file-preview {
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .file-preview img {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.55);
+        }
+
+        .message {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            min-width: 220px;
+            max-width: 320px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            background: rgba(15, 23, 42, 0.98);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            color: var(--text-main);
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+            z-index: 50;
+        }
+
+        .message.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .message.success {
+            border-color: rgba(34, 197, 94, 0.6);
+        }
+
+        .message.error {
+            border-color: rgba(239, 68, 68, 0.7);
+        }
+
+        .message strong {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .pill-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .current-certificate {
+            position: relative;
+            margin-bottom: 8px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            font-size: 0.85rem;
+        }
+
+        .current-certificate img {
+            max-width: 210px;
+            border-radius: 10px;
+            margin-top: 8px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+        }
+
+        .current-certificate a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .current-certificate a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 18px 14px 24px;
+                border-radius: 18px;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav {
+                width: 100%;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .form-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <span class="logo-dot"></span>
+                Edit Training Record
+            </h1>
+            <nav>
+                <a href="index.html" class="btn">🏠 Home</a>
+                <a href="trainings.html" class="btn">📊 View Records</a>
+            </nav>
+        </header>
+
+        <main>
+            <form id="trainingForm" enctype="multipart/form-data">
+                <div id="formContent"><!-- JS will inject form here --></div>
+                <button type="submit" class="btn btn-primary">Update Training Record</button>
+            </form>
+
+            <div id="message" class="message"></div>
+        </main>
+    </div>
+
+    <script>
+        const token = localStorage.getItem("adminToken");
+        if (!token) {
+            window.location.href = "login.html";
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const recordId = urlParams.get("id");
+        if (!recordId) {
+            window.location.href = "trainings.html";
+        }
+
+        const messageBox = document.getElementById("message");
+        const form = document.getElementById("trainingForm");
+        const formContent = document.getElementById("formContent");
+
+        function showMessage(type, title, text) {
+            messageBox.className = `message show ${type}`;
+            messageBox.innerHTML = `<strong>${title}</strong>${text || ""}`;
+            setTimeout(() => {
+                messageBox.classList.remove("show");
+            }, 4000);
+        }
+
+        // Load record from API
+        async function loadRecord() {
+            try {
+                const response = await fetch(`/api/trainings/${recordId}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    populateForm(data);
+                } else {
+                    showMessage("error", "Error", "Error loading record.");
+                }
+            } catch (error) {
+                showMessage("error", "Network error", "Please try again.");
+            }
+        }
+
+        function populateForm(record) {
+            formContent.innerHTML = `
+                <section class="form-section">
+                    <div class="form-section-header">
+                        <h3>Student Information</h3>
+                        <div class="section-pill">Step 1 of 3</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="studentName">Student Name <span class="required">*</span></label>
+                            <input type="text" id="studentName" name="studentName" value="${record.studentName || ""}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="studentId">Student ID <span class="required">*</span></label>
+                            <input type="text" id="studentId" name="studentId" value="${record.studentId || ""}" required />
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="level">Level <span class="required">*</span></label>
+                            <input type="text" id="level" name="level" value="${record.level || ""}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="faculty">Faculty <span class="required">*</span></label>
+                            <input type="text" id="faculty" name="faculty" value="${record.faculty || ""}" required />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Phone Number <span class="required">*</span></label>
+                            <input type="tel" id="phone" name="phone" value="${record.phone || ""}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" value="${record.email || ""}" required />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gender">Gender <span class="required">*</span></label>
+                            <select id="gender" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male" ${record.gender === "Male" ? "selected" : ""}>Male</option>
+                                <option value="Female" ${record.gender === "Female" ? "selected" : ""}>Female</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <div class="form-section-header">
+                        <h3>Training Details</h3>
+                        <div class="section-pill">Step 2 of 3</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startDate">Start Date <span class="required">*</span></label>
+                            <input type="date" id="startDate" name="startDate" value="${record.startDate || ""}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">End Date <span class="required">*</span></label>
+                            <input type="date" id="endDate" name="endDate" value="${record.endDate || ""}" required />
+                            <span class="helper-text" id="durationHint"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="duration">
+                                Duration <span class="required">*</span>
+                                <span class="badge">Auto-filled from dates</span>
+                            </label>
+                            <input type="text" id="duration" name="duration" value="${record.duration || ""}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="hours">Training Hours <span class="required">*</span></label>
+                            <div class="hours-wrapper">
+                                <input type="number" id="hours" name="hours" min="1" max="500" value="${record.hours || 1}" required />
+                                <input type="range" id="hoursRange" min="1" max="500" value="${record.hours || 1}" />
+                            </div>
+                            <span class="helper-text">Drag the slider or type the number.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="entity">Training Entity <span class="required">*</span></label>
+                            <input type="text" id="entity" name="entity" value="${record.entity || ""}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="trainingType">Training Type <span class="required">*</span></label>
+                            <select id="trainingType" name="trainingType" required>
+                                <option value="">Select Type</option>
+                                <option value="Online" ${record.trainingType === "Online" ? "selected" : ""}>Online</option>
+                                <option value="Offline" ${record.trainingType === "Offline" ? "selected" : ""}>Offline</option>
+                                <option value="Hybrid" ${record.trainingType === "Hybrid" ? "selected" : ""}>Hybrid</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Training Location <span class="required">*</span></label>
+                        <input type="text" id="location" name="location" value="${record.location || ""}" required />
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <div class="form-section-header">
+                        <h3>Certificate</h3>
+                        <div class="section-pill">Step 3 of 3</div>
+                    </div>
+
+                    <div class="current-certificate">
+                        <p><strong>Current Certificate:</strong></p>
+                        ${
+                            record.certificateUrl
+                                ? (record.certificateType && record.certificateType.startsWith("image/")
+                                    ? `<img src="${record.certificateUrl}" alt="Current certificate" />`
+                                    : `<a href="${record.certificateUrl}" target="_blank">View current PDF</a>`)
+                                : "<span class='helper-text'>No certificate uploaded.</span>"
+                        }
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="certificate">Replace Certificate (Image or PDF)</label>
+                            <input type="file" id="certificate" name="certificate" accept="image/*,.pdf" />
+                            <span class="helper-text">Leave empty to keep current certificate.</span>
+                            <div class="file-preview" id="filePreview">
+                                <span class="helper-text">No new file selected.</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="isValid">Is Valid <span class="required">*</span></label>
+                            <select id="isValid" name="isValid" required>
+                                <option value="">Select Validity</option>
+                                <option value="Valid" ${record.isValid === "Valid" ? "selected" : ""}>Valid</option>
+                                <option value="Not Valid" ${record.isValid === "Not Valid" ? "selected" : ""}>Not Valid</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+            `;
+
+            // بعد ما الـ HTML يتحقن، نمسك العناصر ونربط الليستينرز
+
+            const startDateInput = document.getElementById("startDate");
+            const endDateInput = document.getElementById("endDate");
+            const durationInput = document.getElementById("duration");
+            const durationHint = document.getElementById("durationHint");
+            const hoursInput = document.getElementById("hours");
+            const hoursRange = document.getElementById("hoursRange");
+            const certificateInput = document.getElementById("certificate");
+            const filePreview = document.getElementById("filePreview");
+
+            // sync hours slider
+            hoursRange.addEventListener("input", () => {
+                hoursInput.value = hoursRange.value;
+            });
+            hoursInput.addEventListener("input", () => {
+                if (!hoursInput.value) return;
+                let v = parseInt(hoursInput.value, 10);
+                if (isNaN(v)) return;
+                if (v < 1) v = 1;
+                if (v > 500) v = 500;
+                hoursInput.value = v;
+                hoursRange.value = v;
+            });
+
+            // auto duration from dates
+            function updateDurationFromDates() {
+                const start = startDateInput.value ? new Date(startDateInput.value) : null;
+                const end = endDateInput.value ? new Date(endDateInput.value) : null;
+
+                durationHint.textContent = "";
+                durationHint.classList.remove("error-text");
+
+                if (!start || !end) return;
+
+                if (end < start) {
+                    durationHint.textContent = "End date cannot be before start date.";
+                    durationHint.classList.add("error-text");
+                    return;
+                }
+
+                const diffMs = end - start;
+                const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24)) + 1;
+                const weeks = (diffDays / 7).toFixed(1);
+
+                durationInput.value = `${diffDays} day(s) (${weeks} weeks approx.)`;
+                durationHint.textContent = `Duration calculated: ${diffDays} days ≈ ${weeks} weeks.`;
+            }
+
+            startDateInput.addEventListener("change", updateDurationFromDates);
+            endDateInput.addEventListener("change", updateDurationFromDates);
+
+            // لو حابب نحسبها أول ما الصفحة تفتح بناءً على البيانات القديمة:
+            if (record.startDate && record.endDate) {
+                updateDurationFromDates();
+            }
+
+            // new certificate preview
+            certificateInput.addEventListener("change", () => {
+                const file = certificateInput.files[0];
+                filePreview.innerHTML = "";
+
+                if (!file) {
+                    filePreview.innerHTML = '<span class="helper-text">No new file selected.</span>';
+                    return;
+                }
+
+                const info = document.createElement("div");
+                info.style.display = "flex";
+                info.style.flexDirection = "column";
+
+                const name = document.createElement("span");
+                name.textContent = file.name;
+                info.appendChild(name);
+
+                const size = document.createElement("span");
+                size.className = "helper-text";
+                size.textContent = `Size: ${(file.size / 1024).toFixed(1)} KB`;
+                info.appendChild(size);
+
+                if (file.type === "application/pdf") {
+                    const chip = document.createElement("span");
+                    chip.className = "chip";
+                    chip.textContent = "New PDF file selected";
+                    filePreview.appendChild(chip);
+                    filePreview.appendChild(info);
+                } else if (file.type.startsWith("image/")) {
+                    const img = document.createElement("img");
+                    const reader = new FileReader();
+                    reader.onload = (e) => (img.src = e.target.result);
+                    reader.readAsDataURL(file);
+
+                    filePreview.appendChild(img);
+                    filePreview.appendChild(info);
+                } else {
+                    const chip = document.createElement("span");
+                    chip.className = "chip";
+                    chip.textContent = "Unsupported file type";
+                    filePreview.appendChild(chip);
+                    filePreview.appendChild(info);
+                }
+            });
+        }
+
+        function validateFormClientSide() {
+            let valid = true;
+            const requiredFields = form.querySelectorAll("[required]");
+
+            requiredFields.forEach((field) => {
+                field.classList.remove("error");
+                const group = field.closest(".form-group");
+                if (!group) return;
+                const existingError = group.querySelector(".error-text.client");
+                if (existingError) existingError.remove();
+
+                if (!field.value) {
+                    valid = false;
+                    field.classList.add("error");
+                    const span = document.createElement("span");
+                    span.className = "error-text client";
+                    span.textContent = "This field is required.";
+                    group.appendChild(span);
+                }
+            });
+
+            const startDateInput = document.getElementById("startDate");
+            const endDateInput = document.getElementById("endDate");
+            const durationHint = document.getElementById("durationHint");
+
+            if (startDateInput && endDateInput && durationHint) {
+                const start = startDateInput.value ? new Date(startDateInput.value) : null;
+                const end = endDateInput.value ? new Date(endDateInput.value) : null;
+                if (start && end && end < start) {
+                    valid = false;
+                    endDateInput.classList.add("error");
+                    durationHint.textContent = "End date cannot be before start date.";
+                    durationHint.classList.add("error-text");
+                }
+            }
+
+            return valid;
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            if (!validateFormClientSide()) {
+                showMessage("error", "Check required fields", "Some fields are missing or invalid.");
+                return;
+            }
+
+            const formData = new FormData(e.target);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+
+            try {
+                submitBtn.textContent = "Updating...";
+                submitBtn.classList.add("loading");
+                submitBtn.disabled = true;
+
+                const response = await fetch(`/api/trainings/${recordId}`, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                    },
+                    body: formData,
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage("success", "Updated ✅", "Training record updated successfully.");
+                } else {
+                    showMessage("error", "Error updating record", data.error || "Unknown error.");
+                }
+            } catch (error) {
+                console.error(error);
+                showMessage("error", "Network error", "Please try again.");
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.classList.remove("loading");
+                submitBtn.disabled = false;
+            }
+        });
+
+        loadRecord();
+    </script>
+</body>
+</html>
